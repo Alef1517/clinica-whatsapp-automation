@@ -1,0 +1,1651 @@
+{
+  "name": "Test WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "07fd6d4a-368f-4c49-b312-4a7099b20557",
+      "name": "Webhook",
+      "webhookId": "2a2460ae-95ce-4125-8a0a-10642fdda43f"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nome, telefone\nFROM pacientes\nWHERE telefone = '{{ $('Edit Fields').first().json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        832,
+        0
+      ],
+      "id": "ff239e96-2c05-4c0d-9416-b81aa2f331e6",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "529e86c1-67a1-4a0c-acf4-8e1e0fc1a7fc",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "1c289f06-c302-4744-b0b0-b2aad53326fc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $now.setZone('America/Recife').hour < 12 ? 'Bom dia' : ($now.setZone('America/Recife').hour < 18 ? 'Boa tarde' : 'Boa noite') }}! 😊 Eu sou a *Ana*, sua assistente virtual da clínica.\n\nNão encontrei seu cadastro em nosso sistema. Pra começar, digite o seu nome completo?"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2128,
+        -240
+      ],
+      "id": "d0f7b5e9-a05d-48ad-aa1f-27dd96efa459",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $now.setZone('America/Recife').hour < 12 ? 'Bom dia' : ($now.setZone('America/Recife').hour < 18 ? 'Boa tarde' : 'Boa noite') }}, *{{ $('Execute a SQL query').first().json.nome }}*! Aqui é a *Ana*, sua assistente virtual da clínica. Que bom te ver por aqui de novo 😊\n\nComo posso te ajudar hoje?\n\n1️⃣ Agendar consulta\n2️⃣ Ver minhas consultas\n3️⃣ Falar com atendente"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2688,
+        752
+      ],
+      "id": "9764d40c-9634-4555-869b-46b36b31eae3",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT telefone FROM cadastro_pendente\nWHERE telefone = '{{ $('Edit Fields').item.json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1440,
+        -144
+      ],
+      "id": "799ade76-eb4d-4680-99dd-f65b30b8ab2f",
+      "name": "Execute a SQL query1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f9ecc51c-c2f8-4f69-9bda-0fe0ea14cf1a",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1648,
+        -144
+      ],
+      "id": "0a223a43-2e00-4547-baf7-4676ece186eb",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO cadastro_pendente (telefone)\nVALUES ('{{ $('Edit Fields').item.json.telefone }}');",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1872,
+        -240
+      ],
+      "id": "7ace0e7a-a858-4735-b6b4-4b60601fcc6d",
+      "name": "Execute a SQL query2",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO pacientes (nome, telefone)\nVALUES ('{{ $('Edit Fields').item.json.mensagem }}', '{{ $('Edit Fields').item.json.telefone }}')\nRETURNING id, nome;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1872,
+        -64
+      ],
+      "id": "2103ebca-a8f9-48a8-a639-66943af6cd14",
+      "name": "Execute a SQL query3",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM cadastro_pendente\nWHERE telefone = '{{ $('Edit Fields').item.json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2112,
+        -48
+      ],
+      "id": "f327f917-22bc-4739-99d4-769d3b5e5cf0",
+      "name": "Execute a SQL query4",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "=Prazer em te conhecer, *{{ $('Edit Fields').first().json.mensagem }}*! \nSeu cadastro foi concluído ✅ \n\nComo posso te ajudar hoje?\n\n1️⃣ Agendar consulta\n2️⃣ Ver minhas consultas\n3️⃣ Falar com atendente"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2368,
+        -48
+      ],
+      "id": "6a081305-b912-4c14-b9b7-ed3825ca198d",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT etapa, especialidade_id, profissional_id, horario_id, opcoes_ids\nFROM conversa_estado\nWHERE telefone = '{{ $('Edit Fields').first().json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1232,
+        80
+      ],
+      "id": "f3d9a7bc-7e5d-4e82-b486-79e68edb2914",
+      "name": "Execute a SQL query5",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8f656750-1dca-4299-8b2e-9db33f049ad5",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1456,
+        176
+      ],
+      "id": "4cc1efd5-5274-4915-93b2-a363b085adc4",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nome FROM especialidades ORDER BY id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2064,
+        208
+      ],
+      "id": "1dd6f31e-3d6b-4b89-8912-a2c63438d6fa",
+      "name": "Execute a SQL query6",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const especialidades = $input.all();\n\nlet texto = \"📋 Escolha a especialidade digitando o número correspondente:\\n\\n\";\nconst emojis = [\"1️⃣\",\"2️⃣\",\"3️⃣\",\"4️⃣\",\"5️⃣\",\"6️⃣\",\"7️⃣\",\"8️⃣\",\"9️⃣\",\"🔟\"];\nconst idsOrdenados = [];\n\nespecialidades.forEach((item, index) => {\n  texto += `${emojis[index] || (index + 1)} ${item.json.nome}\\n`;\n  idsOrdenados.push(item.json.id);\n});\n\nreturn {\n  telefone: $('Edit Fields').first().json.telefone,\n  lista_texto: texto,\n  opcoes_ids: idsOrdenados\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        208
+      ],
+      "id": "06c1101a-4902-4e21-8d24-a20e87a56c7a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Code in JavaScript').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Code in JavaScript').first().json.lista_texto }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2784,
+        208
+      ],
+      "id": "f6f6a784-23e0-4595-bc9b-652f981ebc11",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "58415a37-a219-4e51-ad82-95a3f7be5fb5",
+              "leftValue": "={{ $('Edit Fields').first().json.mensagem }}",
+              "rightValue": "1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1744,
+        208
+      ],
+      "id": "e3faad3c-29a0-4d04-bd19-1e2f2fe932db",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO conversa_estado (telefone, etapa, opcoes_ids)\nVALUES ('{{ $json.telefone }}', 'aguardando_especialidade', ARRAY[{{ $json.opcoes_ids.join(',') }}])\nON CONFLICT (telefone)\nDO UPDATE SET\n  etapa = 'aguardando_especialidade',\n  especialidade_id = NULL,\n  profissional_id = NULL,\n  horario_id = NULL,\n  opcoes_ids = ARRAY[{{ $json.opcoes_ids.join(',') }}],\n  atualizado_em = NOW();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2544,
+        208
+      ],
+      "id": "b8d440b0-8f61-49f3-a1d8-1f56095b17a6",
+      "name": "Execute a SQL query7",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7c26f496-b630-471b-b1d7-6c959c254956",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": "aguardando_especialidade",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1600,
+        592
+      ],
+      "id": "fce1cd7b-14e9-4404-b427-f50a368be507",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nome FROM profissionais\nWHERE especialidade_id = (\n  SELECT opcoes_ids[{{ $('Edit Fields').first().json.mensagem }}]\n  FROM conversa_estado\n  WHERE telefone = '{{ $('Edit Fields').first().json.telefone }}'\n)\nAND ativo = true\nORDER BY id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1936,
+        896
+      ],
+      "id": "1e96a7c6-1e00-4983-b641-479e356b1ae3",
+      "name": "Execute a SQL query8",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const profissionais = $input.all();\n\nlet texto = \"👨‍⚕️ Escolha o profissional digitando o número correspondente:\\n\\n\";\nconst emojis = [\"1️⃣\",\"2️⃣\",\"3️⃣\",\"4️⃣\",\"5️⃣\",\"6️⃣\",\"7️⃣\",\"8️⃣\",\"9️⃣\",\"🔟\"];\nconst idsOrdenados = [];\n\nprofissionais.forEach((item, index) => {\n  texto += `${emojis[index] || (index + 1)} ${item.json.nome}\\n`;\n  idsOrdenados.push(item.json.id);\n});\n\n// Precisamos também salvar qual especialidade foi escolhida de verdade (o ID real, não a posição)\nconst posicaoEscolhida = parseInt($('Edit Fields').first().json.mensagem);\n\nreturn {\n  telefone: $('Edit Fields').first().json.telefone,\n  lista_texto: texto,\n  opcoes_ids: idsOrdenados,\n  posicao_especialidade: posicaoEscolhida\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        896
+      ],
+      "id": "83a306f3-0fa1-4baf-be3f-15d21683a90e",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE conversa_estado\nSET etapa = 'aguardando_profissional',\n    especialidade_id = opcoes_ids[{{ $json.posicao_especialidade }}],\n    opcoes_ids = ARRAY[{{ $json.opcoes_ids.join(',') }}],\n    atualizado_em = NOW()\nWHERE telefone = '{{ $json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2368,
+        896
+      ],
+      "id": "b2ba9d97-bd42-44aa-8a03-c996bb5c4374",
+      "name": "Execute a SQL query9",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Code in JavaScript1').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Code in JavaScript1').first().json.lista_texto }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2608,
+        896
+      ],
+      "id": "bc424748-5c8b-4343-a093-0f9910cb9ab7",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2bdd8a28-992e-43b5-bee4-1c4b5f18e5cd",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": "aguardando_profissional",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1856,
+        1088
+      ],
+      "id": "27fd3930-5ca2-49c4-8073-4eb7e5a3b83c",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, TO_CHAR(data_hora, 'DD/MM HH24:MI') AS data_formatada\nFROM horarios_disponiveis\nWHERE profissional_id = (\n  SELECT opcoes_ids[{{ $('Edit Fields').first().json.mensagem }}]\n  FROM conversa_estado\n  WHERE telefone = '{{ $('Edit Fields').first().json.telefone }}'\n)\nAND disponivel = true\nORDER BY data_hora\nLIMIT 10;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        1088
+      ],
+      "id": "ddfebdc9-b516-47ad-88ef-85e693f37cb5",
+      "name": "Execute a SQL query10",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const horarios = $input.all();\n\nlet texto = \"📅 Escolha o horário digitando o número correspondente:\\n\\n\";\nconst emojis = [\"1️⃣\",\"2️⃣\",\"3️⃣\",\"4️⃣\",\"5️⃣\",\"6️⃣\",\"7️⃣\",\"8️⃣\",\"9️⃣\",\"🔟\"];\nconst idsOrdenados = [];\n\nhorarios.forEach((item, index) => {\n  texto += `${emojis[index] || (index + 1)} ${item.json.data_formatada}\\n`;\n  idsOrdenados.push(item.json.id);\n});\n\nconst posicaoEscolhida = parseInt($('Edit Fields').first().json.mensagem);\n\nreturn {\n  telefone: $('Edit Fields').first().json.telefone,\n  lista_texto: texto,\n  opcoes_ids: idsOrdenados,\n  posicao_profissional: posicaoEscolhida\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2368,
+        1088
+      ],
+      "id": "679cb805-f4d9-4332-9dcd-c6b9261c560c",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE conversa_estado\nSET etapa = 'aguardando_horario',\n    profissional_id = opcoes_ids[{{ $json.posicao_profissional }}],\n    opcoes_ids = ARRAY[{{ $json.opcoes_ids.join(',') }}],\n    atualizado_em = NOW()\nWHERE telefone = '{{ $json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2608,
+        1088
+      ],
+      "id": "0bcdeb99-cd64-4e19-8328-f2431e500c18",
+      "name": "Execute a SQL query11",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Code in JavaScript2').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $('Code in JavaScript2').first().json.lista_texto }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2816,
+        1088
+      ],
+      "id": "4a078d3c-2d05-4ec6-8c4d-51e475cac341",
+      "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1157df3d-a0a1-43a8-b580-95c22aacedef",
+              "leftValue": "={{ $json.etapa }}",
+              "rightValue": "aguardando_horario",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2160,
+        1328
+      ],
+      "id": "18fc99b2-13cf-49c3-92f8-336d06dc5110",
+      "name": "If6"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE horarios_disponiveis\nSET disponivel = false\nWHERE id = (\n  SELECT opcoes_ids[{{ $('Edit Fields').first().json.mensagem }}]\n  FROM conversa_estado\n  WHERE telefone = '{{ $('Edit Fields').first().json.telefone }}'\n);\n\nINSERT INTO consultas (paciente_id, profissional_id, horario_id, status)\nSELECT\n  p.id,\n  ce.profissional_id,\n  ce.opcoes_ids[{{ $('Edit Fields').first().json.mensagem }}],\n  'agendado'\nFROM pacientes p\nCROSS JOIN conversa_estado ce\nWHERE p.telefone = '{{ $('Edit Fields').first().json.telefone }}'\n  AND ce.telefone = '{{ $('Edit Fields').first().json.telefone }}'\nRETURNING id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2400,
+        1312
+      ],
+      "id": "306850b3-688a-4995-bc8b-8d499016ea0a",
+      "name": "Execute a SQL query12",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  c.id,\n  pr.nome AS profissional_nome,\n  TO_CHAR(hd.data_hora, 'DD/MM/YYYY \"às\" HH24:MI') AS data_formatada\nFROM consultas c\nJOIN profissionais pr ON pr.id = c.profissional_id\nJOIN horarios_disponiveis hd ON hd.id = c.horario_id\nWHERE c.id = '{{ $json.id }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2608,
+        1296
+      ],
+      "id": "1ef80084-943a-4831-b906-7588488f3736",
+      "name": "Execute a SQL query13",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM conversa_estado\nWHERE telefone = '{{ $('Edit Fields').first().json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2832,
+        1280
+      ],
+      "id": "48f492f8-4281-4150-8aa0-cdd9c6d161eb",
+      "name": "Execute a SQL query14",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "=✅ *Consulta agendada com sucesso!*\n\nProfissional: *{{ $('Execute a SQL query13').first().json.profissional_nome }}*\nData: *{{ $('Execute a SQL query13').first().json.data_formatada }}*\n\nQualquer dúvida, estamos à disposição!"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3088,
+        1280
+      ],
+      "id": "2a9942f9-89d7-4e8a-8596-7057ef7f1317",
+      "name": "HTTP Request6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cab00e71-4476-4c8a-bff6-74b1b9b4d342",
+              "leftValue": "={{ $('Edit Fields').first().json.mensagem }}",
+              "rightValue": "2",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2048,
+        416
+      ],
+      "id": "a6621490-6aa3-4833-9fa7-f67642f01e90",
+      "name": "If7"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  pr.nome AS profissional_nome,\n  e.nome AS especialidade_nome,\n  TO_CHAR(h.data_hora, 'DD/MM/YYYY \"às\" HH24:MI') AS data_formatada,\n  c.status\nFROM consultas c\nJOIN profissionais pr ON pr.id = c.profissional_id\nJOIN especialidades e ON e.id = pr.especialidade_id\nJOIN horarios_disponiveis h ON h.id = c.horario_id\nJOIN pacientes p ON p.id = c.paciente_id\nWHERE p.telefone = '{{ $('Edit Fields').first().json.telefone }}'\n  AND c.status IN ('agendado', 'confirmado')\n  AND h.data_hora >= NOW()\nORDER BY h.data_hora;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2320,
+        400
+      ],
+      "id": "ac09de09-7437-48f1-9e10-3f941cc22007",
+      "name": "Execute a SQL query15",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8776e4fb-ebb9-4702-85b2-0f2e72482a11",
+              "name": "telefone",
+              "value": "={{ $json.body.data.key.remoteJid.split('@')[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "6fab915f-d5a9-44aa-b9da-32dfd6178167",
+              "name": "mensagem",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fa2401e5-5fb2-4704-bf5a-3e803f65d63c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "const consultas = $input.all();\n\nlet texto;\n\nif (consultas.length === 0 || !consultas[0].json.profissional_nome) {\n  texto = \"📋 Você não tem nenhuma consulta agendada no momento.\\n\\nDigite *1* para agendar uma consulta.\";\n} else {\n  texto = \"📋 *Suas consultas agendadas:*\\n\\n\";\n  consultas.forEach((item) => {\n    texto += `👨‍⚕️ ${item.json.profissional_nome} (${item.json.especialidade_nome})\\n📅 ${item.json.data_formatada}\\n\\n`;\n  });\n}\n\nreturn {\n  telefone: $('Edit Fields').first().json.telefone,\n  lista_texto: texto\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2752,
+        400
+      ],
+      "id": "ca083059-b9c9-40ab-be87-8163b0bdbfb2",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.lista_texto }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2992,
+        400
+      ],
+      "id": "9f15e781-3924-4b1e-a6ee-ae080e84ae82",
+      "name": "HTTP Request7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "37fa0403-5a20-405a-86c2-535812365399",
+              "leftValue": "={{ $('Edit Fields').first().json.mensagem }}",
+              "rightValue": "3",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2240,
+        592
+      ],
+      "id": "73c77e14-38d5-4ceb-91bc-b8a600446bfa",
+      "name": "If8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://evolution:8080/message/sendText/clinica",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "a324019edc7586bf"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields').first().json.telefone }}"
+            },
+            {
+              "name": "text",
+              "value": "=🙋 Combinado! Um de nossos atendentes vai continuar essa conversa por aqui em breve.\n\nEnquanto isso, se quiser, me conta rapidinho o motivo do seu contato, pra já deixarmos o atendente informado."
+            },
+            {
+              "name": "delay",
+              "value": "={{ 1500 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2688,
+        560
+      ],
+      "id": "7dda04a0-936a-448b-9357-ab9c12209ce7",
+      "name": "HTTP Request8"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO conversa_estado (telefone, etapa, em_atendimento_humano)\nVALUES ('{{ $('Edit Fields').first().json.telefone }}', 'atendimento_humano', true)\nON CONFLICT (telefone)\nDO UPDATE SET\n  etapa = 'atendimento_humano',\n  em_atendimento_humano = true,\n  especialidade_id = NULL,\n  profissional_id = NULL,\n  horario_id = NULL,\n  opcoes_ids = NULL,\n  atualizado_em = NOW();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2448,
+        592
+      ],
+      "id": "3b63a4c7-ea24-4656-b107-43880b11005a",
+      "name": "Execute a SQL query16",
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT em_atendimento_humano\nFROM conversa_estado\nWHERE telefone = '{{ $json.telefone }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1d47a017-4970-4335-82c2-3c069c48af0c",
+      "name": "Execute a SQL query17",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PrJg25IId4AEfJMU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c73d96cc-f747-4e38-90f2-f4964fb14a44",
+              "leftValue": "={{ $json.em_atendimento_humano }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "53184713-101f-4eaf-9064-0eb3fc61ee59",
+      "name": "If9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute a SQL query5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute a SQL query3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query3": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query5": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query6": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query7": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query8",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query8": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query9": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query10",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query10": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query11": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If6": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query12",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query12": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query13",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query13": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query14",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query14": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If7": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query15",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query17",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query15": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If8": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query16",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query16": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query17": {
+      "main": [
+        [
+          {
+            "node": "If9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If9": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6e605e6a-6610-49e0-9c8c-3216c1d8a44a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e88dfe3ff460d19438d6d1826c658a120cdd4fa1e037ac5dad9688664badaa6d"
+  },
+  "nodeGroups": [],
+  "id": "mC24LCHZwBMShXLg",
+  "tags": []
+}
