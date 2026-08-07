@@ -13,6 +13,34 @@ A Ana é uma assistente virtual que atende pacientes pelo WhatsApp, realiza cada
 - **Encaminhamento para atendimento humano** — silencia a automação e registra a necessidade de atendimento manual
 - **Experiência conversacional humanizada** — nome de assistente, saudação dinâmica (bom dia/tarde/noite), indicador de "digitando...", e formatação natural de mensagens
 
+## 📱 Demonstração
+
+### Fluxo de cadastro e agendamento
+
+<p align="center">
+  <img src="docs/imagens/conversa-cadastro-agendamento-pag-1.jpeg" width="280" />
+  <img src="docs/imagens/conversa-cadastro-agendamento-pag-2.jpeg" width="280" />
+  <img src="docs/imagens/conversa-cadastro-agendamento-pag-3.jpeg" width="280" />
+</p>
+
+### Consulta de agendamentos existentes
+
+<p align="center">
+  <img src="docs/imagens/conversa-ver-consultas.jpeg" width="320" />
+</p>
+
+### Encaminhamento para atendimento humano
+
+<p align="center">
+  <img src="docs/imagens/conversa-atendente.jpeg" width="320" />
+</p>
+
+### Fluxo completo no n8n
+
+<p align="center">
+  <img src="docs/imagens/fluxo-n8n-canvas.jpeg" width="800" />
+</p>
+
 ## 🏗️ Arquitetura
 
 \`\`\`
